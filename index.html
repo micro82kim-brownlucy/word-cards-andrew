@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>영단어 카드</title>
+<meta name="claude:search" content="영어 단어 플래시카드 모음. 홈 화면에서 DAY 43, DAY 44 같은 카드를 누르면 그 날의 단어 게임으로 들어간다. 한국어 뜻을 보고 영어를 입력하면 채점하고 발음을 들려주며, 마지막에 틀린 단어만 다시 푼다. 초록 배경에 흰 카드 화면. English-Korean vocabulary flashcards, 단어장, 암기 카드.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Montserrat:wght@700&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#49b765,#12422a);--back:light-dark(#2f9550,#0b2f1d);--card:light-dark(#fff,#f1f5ee);--ink:#17251c;--mute:#52645a;--on:light-dark(#0d2b18,#e6f5ea);--sun:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{min-height:100%;max-width:620px;margin:auto;padding:18px 20px 22px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{white-space:nowrap;font:400 clamp(22px,6.6vw,32px)/1.05 Jua,"Noto Sans KR",sans-serif;margin:0}
+header p{margin:0;white-space:nowrap;font-size:15px;font-weight:700}
+#card{flex:1;min-height:340px;max-height:560px;margin:0 10px 14px 0;background:var(--card);color:var(--ink);border-radius:28px;box-shadow:10px 12px 0 var(--back);display:grid;grid-template-rows:minmax(0,3fr) minmax(0,2fr);text-align:center;overflow:hidden}
+#card.in{animation:in .28s ease-out}
+@keyframes in{from{transform:translateX(36px) rotate(2deg);opacity:.2}}
+#ko{padding:24px 20px;display:flex;flex-direction:column;justify-content:center;gap:12px;font:400 clamp(24px,7vw,34px)/1.3 Jua,"Noto Sans KR",sans-serif}
+#ko p{margin:0}
+#ko b{display:block;font:700 14px/1.6 "Noto Sans KR",sans-serif;color:#1d7a3c}
+#en{border-top:3px dashed #c4d3c8;padding:16px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+#en strong{color:var(--ink);font:700 clamp(30px,9.5vw,50px)/1.1 Montserrat,system-ui,sans-serif}
+#en.on{background:var(--sun);border-color:transparent;flex-direction:column;gap:8px;color:var(--ink)}
+#en.no{background:#ff9d8a}
+#en form{width:100%;max-width:400px}
+#en form[hidden]{display:none}
+#en label{display:block;margin-bottom:8px}
+#in{width:100%;height:58px;border:2px solid #6f8577;border-radius:14px;background:#fff;color:#17251c;padding:0 14px;text-align:center;font:700 24px/1 Montserrat,system-ui,sans-serif}
+#in:focus{outline:3px solid #ffd84a;border-color:#17251c}
+#en p{margin:0;font-size:16px}#en .v{font:400 24px/1.1 Jua,"Noto Sans KR",sans-serif}
+header p span+span{margin-left:10px}
+#en.on strong{animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+button{font:400 21px/1 Jua,"Noto Sans KR",sans-serif;min-height:64px;border:0;border-radius:18px;cursor:pointer;background:#fff;color:#17251c;display:flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation}
+#ok{background:var(--sun)}#next{background:light-dark(#14301f,#26754a);color:#fff}
+button:active{transform:translateY(3px)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--on);outline-offset:3px}
+[hidden]{display:none!important}
+#end{flex:1;margin:0 10px 14px 0;background:var(--card);color:var(--ink);border-radius:28px;box-shadow:10px 12px 0 var(--back);padding:28px 22px;text-align:center}
+#end h2{font:400 34px/1.15 Jua,"Noto Sans KR",sans-serif;margin:0 0 6px}
+#end p{margin:0}
+#list{list-style:none;margin:20px 0 0;padding:0;text-align:left}
+#list li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:10px 0;border-top:2px dashed #c4d3c8;align-items:baseline}
+#list b{font:700 17px/1.3 Montserrat,system-ui,sans-serif;overflow-wrap:anywhere}
+#endk{display:grid;gap:10px}
+#again{background:var(--sun)}
+#msg{margin:0;min-height:1.5em;text-align:center;font-size:14px}
+
+main{min-height:100vh;min-height:100dvh}
+#play header{align-items:center;margin-bottom:18px}
+#play{flex:1;display:flex;flex-direction:column}
+#card,#end{margin-bottom:32px}
+#home h1{font-size:clamp(34px,10vw,46px);margin:14px 0 6px}
+#home>p{margin:0 0 26px}
+#decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:26px 22px;list-style:none;margin:0;padding:0 10px 14px 0}
+#decks a{display:block;background:var(--card);color:var(--ink);border-radius:24px;box-shadow:10px 12px 0 var(--back);overflow:hidden;text-align:center;text-decoration:none;transition:transform .15s}
+#decks a:active{transform:translate(4px,5px)}
+#decks a:focus-visible,#back:focus-visible{outline:3px solid var(--on);outline-offset:3px}
+#decks i{display:block;font:700 18px/1 Montserrat,system-ui,sans-serif;padding-top:24px}
+#decks b{display:block;font:700 72px/1.1 Montserrat,system-ui,sans-serif;color:#1f8a43;padding-bottom:16px}
+#decks span{display:block;background:var(--sun);padding:12px 8px;font:400 17px/1.3 Jua,"Noto Sans KR",sans-serif}
+#back{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 8px;border-radius:14px;background:var(--back);color:light-dark(#fff,#e6f5ea);font:400 18px/1 Jua,"Noto Sans KR",sans-serif;text-decoration:none;background:light-dark(#14301f,#26754a)}
+#play h1{flex:1;font-size:24px}
+#load{background:var(--card);color:var(--ink);border-radius:28px;padding:60px 20px;text-align:center}
+#load button{margin:16px auto 0;padding:0 28px;background:var(--sun)}
+</style></head><body>
+<main>
+<section id="home"><h1>영단어 카드</h1><p>공부할 DAY를 눌러 주세요.</p><ul id="decks"></ul></section>
+<section id="play" hidden>
+<header><a id="back" href="#home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>홈</a><h1 id="title"></h1><p id="score"><span id="n"></span><span>정답 <b id="good">0</b></span><span>오답 <b id="bad">0</b></span></p></header>
+<div id="load"><p id="lt"></p><button id="retry" hidden>다시 불러오기</button></div>
+<section id="card"><div id="ko"></div><div id="en"><form id="f"><label for="in">영어로 써 보세요</label><input id="in" type="text" lang="en" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"></form><div id="ans" aria-live="polite" style="display:contents"></div></div></section>
+<section id="end" hidden><h2 id="et" tabindex="-1"></h2><p id="es"></p><ul id="list"></ul></section>
+<div id="endk" hidden><button id="again">틀린 단어 다시 풀기</button><button id="all">24개 처음부터 풀기</button></div>
+<div class="keys" id="keys">
+<button id="say"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>듣기</button>
+<button id="ok">확인</button><button id="next">다음</button>
+</div>
+<p id="msg" role="status"></p>
+</section>
+</main>
+<script>
+{
+// 새 DAY는 decks/day번호.json 파일을 넣고 이 목록에 번호를 더하면 된다.
+const DAYS=[43,44];
+let W=[],A=[],id='';
+const $=i=>document.getElementById(i),hot=window.claude?.hot;
+// q: 아직 안 나온 단어, miss: 이번 판에서 맞히지 못한 단어, total: 이번 판 단어 수
+let q=[],miss=[],total=0,cur=-1,open=false,done=false,typed='',res='',good=0,bad=0;
+const player=new Audio();
+function begin(ids){
+  q=[...ids];
+  for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
+  total=q.length;miss=[];good=bad=0;done=false;draw();
+}
+function draw(){cur=q.pop();open=false;typed='';res=''}
+function view(){
+  $('card').hidden=$('keys').hidden=done;$('end').hidden=$('endk').hidden=!done;
+  if(!done)return show();
+  $('n').textContent='';$('good').textContent=good;$('bad').textContent=bad;$('msg').textContent='';
+  $('et').textContent=miss.length?`${total}개 중 ${good}개 맞혔어요`:'모두 맞혔어요!';
+  $('es').textContent=miss.length?`다시 풀 단어 ${miss.length}개`:`${total}개를 전부 맞혔어요.`;
+  $('list').innerHTML=miss.map(i=>`<li><b lang="en">${W[i][0]}</b><span>${W[i].slice(1).map(m=>m[1]).join(' / ')}</span></li>`).join('');
+  $('again').hidden=!miss.length;
+}
+function show(){
+  const [en,...m]=W[cur];let last='';
+  $('ko').innerHTML=m.map(([p,t])=>{const h=p===last?'':`<b>${p}</b>`;last=p;return `<p>${h}${t}</p>`}).join('');
+  $('en').className=open?(res==='bad'?'on no':'on'):'';
+  $('f').hidden=open;$('in').value=typed;
+  $('ans').innerHTML=open?(res?`<p class="v">${res==='good'?'정답이에요!':'오답이에요'}</p>`:'')+`<strong lang="en">${en}</strong>`+(res==='bad'?'<p>내가 쓴 답: <s lang="en" id="mine"></s></p>':''):'';
+  if($('mine'))$('mine').textContent=typed;
+  $('ok').disabled=open;$('n').textContent=`${total-q.length}/${total}`;$('good').textContent=good;$('bad').textContent=bad;$('msg').textContent='';
+  $('next').textContent=open&&!q.length?'결과 보기':'다음';
+}
+function next(){
+  const t=typed;player.pause();
+  if(res!=='good')miss.push(cur);
+  if(q.length)draw();else done=true;
+  view();save();
+  if(done){$('et').focus({preventScroll:true});scrollTo(0,0);return}
+  if(t)$('in').focus({preventScroll:true});
+  slide();
+}
+function slide(){const c=$('card');c.classList.remove('in');void c.offsetWidth;c.classList.add('in')}
+function go(ids){begin(ids);view();save();scrollTo(0,0);slide()}
+// 대소문자, 띄어쓰기 횟수, 따옴표 모양은 채점하지 않는다. to-v는 to까지만 써도 정답.
+const norm=s=>s.toLowerCase().replace(/[‘’`´]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();
+const base=s=>norm(s).replace(/ to ?[-~] ?v$/,' to');
+// 빈칸으로 확인하면 채점 없이 정답만 보여 준다.
+function reveal(){
+  if(open)return;
+  typed=$('in').value.trim();open=true;
+  if(typed){res=base(typed)===base(W[cur][0])?'good':'bad';res==='good'?good++:bad++}
+  show();say();$('next').focus({preventScroll:true});save();
+}
+function say(){
+  $('msg').textContent='';
+  player.src=A[cur];
+  player.play().catch(e=>{if(e.name!=='AbortError')$('msg').textContent='소리를 재생하지 못했어요. 듣기를 다시 눌러 주세요.'});
+}
+$('again').onclick=()=>go(miss);$('all').onclick=()=>go(W.map((_,i)=>i));
+$('next').onclick=next;$('ok').onclick=reveal;$('say').onclick=say;
+$('f').onsubmit=e=>{e.preventDefault();reveal()};
+$('in').oninput=()=>{typed=$('in').value;save()};
+
+// 푸는 중인 상태를 DAY별로 기억한다. 이 기기의 브라우저에만 남는다.
+let S={};
+try{S=JSON.parse(localStorage.getItem('wordcards'))||{}}catch{}
+function save(){
+  if(!id)return;
+  S[id]={q,miss,total,cur,open,done,typed,res,good,bad};
+  try{localStorage.setItem('wordcards',JSON.stringify(S))}catch{}
+  hot?.snapshot?.(()=>({S}));
+}
+const ok=d=>d&&Array.isArray(d.q)&&Array.isArray(d.miss)&&W[d.cur]&&[...d.q,...d.miss].every(i=>W[i]);
+function status(d){
+  if(!d)return '시작하기';
+  if(!d.done)return !d.open&&!d.typed&&d.total-d.q.length===1?'시작하기':`${d.total-d.q.length}/${d.total} 푸는 중`;
+  return d.miss.length?`다시 풀 단어 ${d.miss.length}개`:'모두 맞혔어요!';
+}
+function home(){
+  id='';player.pause();$('home').hidden=false;$('play').hidden=true;
+  $('decks').innerHTML=DAYS.map(d=>`<li><a href="#day-${d}"><i>DAY</i><b>${d}</b><span>${status(S['day'+d])}</span></a></li>`).join('');
+}
+const cache={};
+async function openDay(d){
+  id='';player.pause();$('home').hidden=true;$('play').hidden=false;$('title').textContent='DAY '+d;
+  $('score').hidden=true;$('card').hidden=$('keys').hidden=$('end').hidden=$('endk').hidden=true;
+  $('load').hidden=false;$('lt').textContent='단어를 불러오는 중이에요…';$('retry').hidden=true;
+  try{
+    if(!cache[d]){const r=await fetch(`decks/day${d}.json`);if(!r.ok)throw 0;cache[d]=await r.json()}
+  }catch{
+    if(here()===d){$('lt').textContent='단어를 불러오지 못했어요.';$('retry').hidden=false}
+    return;
+  }
+  if(here()!==d)return;
+  W=cache[d].map(x=>[x.en,...x.ko]);A=cache[d].map(x=>x.audio);id='day'+d;
+  $('load').hidden=true;$('score').hidden=false;
+  const s=S[id];
+  if(ok(s))({q,miss,total,cur,open,done,typed,res,good,bad}=structuredClone(s));else begin(W.map((_,i)=>i));
+  view();save();
+}
+const here=()=>{const m=/^#day-(\d+)$/.exec(location.hash);return m&&DAYS.includes(+m[1])?+m[1]:0};
+function route(){const d=here();d?openDay(d):home();scrollTo(0,0)}
+addEventListener('hashchange',route);
+$('back').onclick=e=>{e.preventDefault();location.hash='home'};
+$('retry').onclick=route;
+const start=d=>{if(d?.S)S=d.S;route()};
+hot?.ready?hot.ready(start):start(hot?.data);
+
+}
+</script></body></html>
