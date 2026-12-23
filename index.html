@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>영단어 카드</title>
-<meta name="claude:search" content="영어 단어 플래시카드 모음. 홈 화면에서 DAY 43, DAY 44 같은 카드를 누르면 그 날의 단어 게임으로 들어간다. 한국어 뜻을 보고 영어를 입력하면 채점하고 발음을 들려주며, 마지막에 틀린 단어만 다시 푼다. 단어장 사진을 찍어 새 카드를 추가할 수 있다. 초록 배경에 흰 카드 화면. English-Korean vocabulary flashcards, 단어장, 암기 카드.">
+<meta name="claude:search" content="영어 단어 플래시카드 모음. 홈 화면에서 DAY 43, DAY 44 같은 카드를 누르면 그 날의 단어 게임으로 들어간다. 한국어 뜻을 보고 영어를 입력하면 채점하고 발음을 들려주며, 마지막에 틀린 단어만 다시 푼다. 단어장 사진을 찍어 새 카드를 추가하고, 카드를 삭제하거나 되돌릴 수 있다. 초록 배경에 흰 카드 화면. English-Korean vocabulary flashcards, 단어장, 암기 카드.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Montserrat:wght@700&family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
@@ -70,7 +70,11 @@ main{min-height:100vh;min-height:100dvh}
 #load button{margin:16px auto 0;padding:0 28px;background:var(--sun)}
 #more{display:flex;flex:none;width:100%;margin-top:34px;background:light-dark(#14301f,#26754a);color:#fff;gap:10px}
 #home{flex:1;display:flex;flex-direction:column}#decks{flex:1;align-content:start}
-.edit{display:block;margin:20px auto 0;min-height:44px;padding:0 16px;background:none;color:var(--on);font-size:16px;text-decoration:underline;text-underline-offset:4px}
+.acts{display:flex;justify-content:center;margin-top:16px}
+.edit,.del,#undo{white-space:nowrap;min-height:44px;padding:0 10px;background:none;color:var(--on);font-size:16px;text-decoration:underline;text-underline-offset:4px}
+.del.sure{background:#c2331f;color:#fff;border-radius:12px;text-decoration:none}
+#hint{min-height:44px;display:flex;align-items:center;flex-wrap:wrap}
+#home>#hint{margin-bottom:14px}
 #add header{align-items:center;margin-bottom:18px}#add h1{flex:1;font-size:24px}
 .panel{background:var(--card);color:var(--ink);border-radius:24px;padding:20px 18px;margin-bottom:16px}
 .panel p{margin:0 0 14px}
@@ -95,7 +99,7 @@ main{min-height:100vh;min-height:100dvh}
 #tip{font-size:14px;color:var(--mute)}
 </style></head><body>
 <main>
-<section id="home"><h1>영단어 카드</h1><p id="hint" role="status">공부할 DAY를 눌러 주세요.</p><ul id="decks"></ul>
+<section id="home"><h1>영단어 카드</h1><p id="hint" role="status"><span id="ht">공부할 DAY를 눌러 주세요.</span><button id="undo" hidden>되돌리기</button></p><ul id="decks"></ul>
 <button id="more"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>카드 추가하기</button></section>
 <section id="add" hidden>
 <header><a class="back" href="#home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>홈</a><h1 id="at">카드 추가하기</h1></header>
@@ -103,7 +107,7 @@ main{min-height:100vh;min-height:100dvh}
 <div id="pick" class="panel"><p id="how">단어장 한 DAY를 찍어 주세요. 두 쪽이면 한 장씩 찍으면 돼요.</p>
 <ul id="shots"></ul>
 <div class="two" id="cams"><button id="cam">카메라로 찍기</button><button id="pic">사진 고르기</button></div>
-<p></p><button id="read" class="big" hidden>카드 만들기</button><button id="hand" style="width:100%;margin-top:10px">직접 입력하기</button>
+<p></p><button id="read" class="big" hidden>카드 만들기</button><button id="hand" style="width:100%;margin-top:10px">직접 입력하기</button><div id="back2"></div>
 <input id="camf" type="file" accept="image/*" capture="environment" hidden><input id="picf" type="file" accept="image/*" multiple hidden></div>
 <div id="busy" class="panel" style="text-align:center" hidden><p>사진에서 단어를 읽고 있어요. 1분쯤 걸릴 수 있어요.</p><button id="stop" style="width:100%">그만두기</button></div>
 <div id="review" class="panel" hidden>
@@ -231,8 +235,8 @@ function status(d){
 const only=v=>{for(const s of ['home','play','add'])$(s).hidden=s!==v};
 function home(){
   id='';hush();only('home');
-  const all=[...DAYS,...Object.keys(own).map(Number)].sort((a,b)=>a-b);
-  $('decks').innerHTML=all.map(d=>`<li><a href="#day-${d}"><i>DAY</i><b>${d}</b><span>${status(S['day'+d])}</span></a>${own[d]?`<button class="edit" data-d="${d}">고치기</button>`:''}</li>`).join('');
+  const all=[...DAYS.filter(built),...Object.keys(own).map(Number)].sort((a,b)=>a-b);
+  $('decks').innerHTML=all.map(d=>`<li><a href="#day-${d}"><i>DAY</i><b>${d}</b><span>${status(S['day'+d])}</span></a><div class="acts">${own[d]?`<button class="edit" data-d="${d}" aria-label="DAY ${d} 고치기">고치기</button>`:''}<button class="del" data-d="${d}" aria-label="DAY ${d} 삭제">삭제</button></div></li>`).join('')||'<li style="grid-column:1/-1">카드가 없어요. 아래에서 새 카드를 추가해 주세요.</li>';
 }
 const cache={};
 async function openDay(d){
@@ -240,7 +244,7 @@ async function openDay(d){
   $('score').hidden=true;$('card').hidden=$('keys').hidden=$('end').hidden=$('endk').hidden=true;
   $('load').hidden=false;$('lt').textContent='단어를 불러오는 중이에요…';$('retry').hidden=true;
   try{
-    if(!DAYS.includes(d)){if(!own[d])return ready?void(location.hash='home'):0}
+    if(!built(d)){if(!own[d])return ready?void(location.hash='home'):0}
     else if(!cache[d]){const r=await fetch(`decks/day${d}.json`);if(!r.ok)throw 0;cache[d]=await r.json()}
   }catch{
     if(here()===d){$('lt').textContent='단어를 불러오지 못했어요.';$('retry').hidden=false}
@@ -253,7 +257,7 @@ async function openDay(d){
   if(ok(s))({q,miss,total,cur,open,done,typed,res,good,bad}=structuredClone(s));else begin(W.map((_,i)=>i));
   view();save();
 }
-const here=()=>{const m=/^#day-(\d+)$/.exec(location.hash);return m&&(DAYS.includes(+m[1])||own[+m[1]]||!ready)?+m[1]:0};
+const here=()=>{const m=/^#day-(\d+)$/.exec(location.hash);return m&&(built(+m[1])||own[+m[1]]||!ready)?+m[1]:0};
 function route(){
   const d=here();
   if(location.hash==='#add'&&(draft||adding))showAdd();else if(d)openDay(d);else home();
@@ -270,7 +274,18 @@ let local={};
 try{local=JSON.parse(localStorage.getItem('wordcards-own'))||{}}catch{}
 const keepLocal=()=>{try{localStorage.setItem('wordcards-own',JSON.stringify(local));return true}catch{return false}};
 let remote={};
-const merge=()=>{own={...local,...remote};for(const d of DAYS)delete own[d]};
+// gone: 홈에서 지운 기본 DAY 번호. 파일은 그대로 두고 숨기기만 해서 되돌릴 수 있다.
+let goneR=[],goneL=[];
+try{goneL=JSON.parse(localStorage.getItem('wordcards-gone'))||[]}catch{}
+function built(d){return DAYS.includes(d)&&!goneR.includes(d)&&!goneL.includes(d)}
+const merge=()=>{own={...local,...remote};for(const d of DAYS)if(built(d))delete own[d]};
+async function setGone(d,off){
+  const f=a=>off?[...new Set([...a,d])]:a.filter(x=>x!==d);
+  let ok=false;
+  if(db&&(off||goneR.includes(d)))try{const n=f(goneR);await db.doc('decks/hidden').set({days:n});goneR=n;ok=true}catch(e){if(!off)throw e}
+  if(!off||!ok){goneL=f(goneL);try{localStorage.setItem('wordcards-gone',JSON.stringify(goneL))}catch{}}
+  merge();
+}
 merge();
 function clean(ws){
   return (Array.isArray(ws)?ws:[]).map(w=>({
@@ -289,8 +304,8 @@ async function connect(){
   try{db=await window.claude.use('db')}catch{}
   if(!db){clearTimeout(late);return settle()}
   db.collection('decks').onSnapshot(s=>{
-    const r={};
-    for(const x of s.docs){const v=x.data(),d=+v.day;if(d>0&&d<1000)r[d]=clean(v.words)}
+    const r={};goneR=[];
+    for(const x of s.docs){const v=x.data(),d=+v.day;if(Array.isArray(v.days)){goneR=v.days.map(Number);continue}if(d>0&&d<1000)r[d]=clean(v.words)}
     remote=r;merge();
     if(!s.metadata.fromCache){clearTimeout(late);settle()}else if(!$('home').hidden)home();
   },()=>{clearTimeout(late);db=null;settle()});
@@ -308,6 +323,7 @@ function showAdd(){
   $('cam').textContent=shots.length?'한 장 더 찍기':'카메라로 찍기';
   $('cams').hidden=!window.claude?.use;
   if(!window.claude?.use)$('how').textContent='사진으로 카드 만들기는 Claude 안에서 연 영단어 카드에서만 돼요. 여기서는 단어를 직접 입력할 수 있어요.';
+  $('back2').innerHTML=DAYS.filter(d=>!built(d)&&!own[d]).map(d=>`<button data-d="${d}" style="width:100%;margin-top:10px">삭제한 DAY ${d} 되돌리기</button>`).join('');
   if(draft)drawRows();
 }
 function drawRows(){
@@ -325,7 +341,39 @@ $('more').onclick=()=>{
   shots=[];openAdd(null);
   if(window.claude?.use)$('camf').click();
 };
-$('decks').onclick=e=>{const b=e.target.closest('.edit');if(b)openAdd({day:b.dataset.d,old:+b.dataset.d,words:structuredClone(own[b.dataset.d])})};
+const calm=()=>document.querySelectorAll('.del.sure').forEach(x=>{x.classList.remove('sure');x.textContent='삭제'});
+let undo=null;
+$('decks').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return calm();
+  const d=+b.dataset.d;
+  if(b.classList.contains('edit'))return openAdd({day:String(d),old:d,words:structuredClone(own[d])});
+  if(!b.classList.contains('sure')){calm();b.classList.add('sure');b.textContent='정말 삭제';return}
+  b.disabled=true;
+  const words=own[d],was=S['day'+d];
+  try{if(words)await drop(d);else await setGone(d,true)}
+  catch{home();$('undo').hidden=true;$('ht').textContent='삭제하지 못했어요. 잠시 뒤에 다시 눌러 주세요.';return}
+  delete S['day'+d];keepS();home();
+  $('ht').textContent=`DAY ${d} 카드를 삭제했어요.`;$('undo').hidden=false;
+  undo=async()=>{
+    if(words){
+      try{if(!db)throw 0;await db.doc('decks/day'+d).set({day:d,words});remote[d]=words}catch{local[d]=words;keepLocal()}
+      merge();
+    }else await setGone(d,false);
+    if(was)S['day'+d]=was;keepS();
+  };
+  $('undo').focus({preventScroll:true});scrollTo(0,0);
+};
+const keepS=()=>{try{localStorage.setItem('wordcards',JSON.stringify(S))}catch{}keep()};
+$('undo').onclick=async()=>{
+  $('undo').hidden=true;
+  try{await undo?.();$('ht').textContent='카드를 되돌렸어요.'}catch{$('ht').textContent='되돌리지 못했어요. 잠시 뒤에 다시 해 주세요.';$('undo').hidden=false;return}
+  undo=null;home();
+};
+$('back2').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;
+  try{await setGone(d,false)}catch{return note('되돌리지 못했어요. 잠시 뒤에 다시 눌러 주세요.')}
+  location.hash='home';$('undo').hidden=true;$('ht').textContent=`DAY ${d} 카드를 되돌렸어요.`;
+};
 $('cam').onclick=()=>$('camf').click();$('pic').onclick=()=>$('picf').click();
 $('hand').onclick=()=>openAdd({day:'',words:[{en:'',ko:[]},{en:'',ko:[]},{en:'',ko:[]}]});
 // 휴대폰 사진은 커서 긴 쪽 2000px의 JPEG로 줄인다.
@@ -396,7 +444,7 @@ $('saver').onclick=async()=>{
   if(!d)return tell('DAY 번호를 써 주세요.');
   if(!ws.length)return tell('단어를 하나 이상 써 주세요.');
   if(bad>=0)return tell(`"${ws[bad].en||ws[bad].ko[0][1]}"의 ${ws[bad].en?'뜻이':'영어가'} 비어 있어요.`);
-  if(DAYS.includes(d))return tell(`DAY ${d}는 이미 있어요. 다른 번호를 써 주세요.`);
+  if(built(d))return tell(`DAY ${d}는 이미 있어요. 다른 번호를 써 주세요.`);
   if(own[d]&&d!==draft.old&&sure!=='s'+d){sure='s'+d;return tell(`DAY ${d}가 이미 있어요. 바꾸려면 한 번 더 눌러 주세요.`)}
   $('saver').disabled=true;
   const old=draft.old;let here=false;
@@ -408,7 +456,7 @@ $('saver').onclick=async()=>{
   delete S['day'+d];try{localStorage.setItem('wordcards',JSON.stringify(S))}catch{}
   merge();draft=null;adding=false;for(const s of shots)URL.revokeObjectURL(s.url);shots=[];keep();
   location.hash='home';
-  $('hint').textContent=`DAY ${d} 카드를 저장했어요.`+(here?' 이 기기에만 저장됐어요.':'');
+  $('undo').hidden=true;$('ht').textContent=`DAY ${d} 카드를 저장했어요.`+(here?' 이 기기에만 저장됐어요.':'');
 };
 async function drop(d){
   if(remote[d]&&db)await db.doc('decks/day'+d).delete();
@@ -419,7 +467,7 @@ $('kill').onclick=async()=>{
   const d=draft.old;
   if(!d){draft=null;keep();note('');return showAdd()}
   try{await drop(d)}catch{return tell('지우지 못했어요. 잠시 뒤에 다시 눌러 주세요.')}
-  draft=null;adding=false;keep();location.hash='home';$('hint').textContent=`DAY ${d} 카드를 지웠어요.`;
+  draft=null;adding=false;keep();location.hash='home';$('undo').hidden=true;$('ht').textContent=`DAY ${d} 카드를 지웠어요.`;
 };
 const start=d=>{if(d?.S)S=d.S;if(d?.draft)draft=d.draft;route()};
 hot?.ready?hot.ready(start):start(hot?.data);
